@@ -1,0 +1,47 @@
+<!-- templates/admin/base_site.html -->
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | YogaFlow Studio{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        🧘‍♀️ YogaFlow Studio - Администрирование
+    </a>
+</h1>
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <!-- Подключаем наш CSS -->
+    <link rel="stylesheet" href="{% static 'css/admin-custom.css' %}">
+    
+    <!-- Небольшие inline стили -->
+    <style>
+        /* Логотип в заголовке */
+        #branding h1 a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Улучшаем читаемость */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        /* Цвет ссылок в контенте */
+        #content a:link, #content a:visited {
+            color: var(--yoga-primary);
+        }
+        
+        /* Подсветка активной вкладки */
+        .selected {
+            border-left: 3px solid var(--yoga-primary) !important;
+        }
+    </style>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

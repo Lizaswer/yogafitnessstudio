@@ -1,0 +1,166 @@
+/* static/css/admin-custom.css */
+/* Минимальная стилизация админки Django */
+
+/* ===== ОСНОВНЫЕ ЦВЕТА ===== */
+:root {
+    --yoga-primary: #667eea;
+    --yoga-secondary: #764ba2;
+    --yoga-light: #f8f9fa;
+    --yoga-dark: #2c3e50;
+}
+
+/* ===== ХЕДЕР ===== */
+#header {
+    background: linear-gradient(135deg, var(--yoga-primary) 0%, var(--yoga-secondary) 100%) !important;
+    color: white !important;
+    height: 60px !important;
+}
+
+#branding h1 {
+    color: white !important;
+    font-weight: 600 !important;
+    font-size: 1.4rem !important;
+}
+
+#branding h1:before {
+    content: "🧘‍♀️ ";
+}
+
+/* ===== НАВИГАЦИЯ ===== */
+#user-tools {
+    color: white !important;
+    font-weight: 500 !important;
+}
+
+#user-tools a:link, #user-tools a:visited {
+    color: white !important;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+}
+
+#user-tools a:hover {
+    color: white !important;
+    border-bottom: 1px solid white;
+}
+
+/* ===== БОКОВОЕ МЕНЮ ===== */
+#nav-sidebar .current-model {
+    background: rgba(102, 126, 234, 0.1) !important;
+    border-left: 4px solid var(--yoga-primary) !important;
+}
+
+/* ===== КОНТЕНТ ===== */
+#content {
+    padding: 20px 30px !important;
+}
+
+#content h1 {
+    color: var(--yoga-dark) !important;
+    font-weight: 600 !important;
+    margin-bottom: 25px !important;
+}
+
+/* ===== МОДУЛИ И ТАБЛИЦЫ ===== */
+.module {
+    border-radius: 8px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08) !important;
+    overflow: hidden !important;
+    margin-bottom: 20px !important;
+}
+
+.module h2, .module caption {
+    background: var(--yoga-primary) !important;
+    color: white !important;
+    font-weight: 500 !important;
+    padding: 12px 15px !important;
+}
+
+/* ===== ФОРМЫ ===== */
+.form-row {
+    padding: 10px 0 !important;
+    border-bottom: 1px solid #eee !important;
+}
+
+.form-row:last-child {
+    border-bottom: none !important;
+}
+
+/* ===== КНОПКИ ===== */
+.button, input[type=submit], input[type=button], .submit-row input {
+    background: var(--yoga-primary) !important;
+    border: none !important;
+    border-radius: 5px !important;
+    padding: 8px 16px !important;
+    font-weight: 500 !important;
+    transition: background 0.3s !important;
+}
+
+.button:hover, input[type=submit]:hover, input[type=button]:hover {
+    background: var(--yoga-secondary) !important;
+}
+
+.button.default, input[type=submit].default {
+    background: var(--yoga-secondary) !important;
+}
+
+/* ===== ТАБЛИЦЫ ДАННЫХ ===== */
+#changelist {
+    background: white !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+}
+
+#changelist table {
+    width: 100% !important;
+}
+
+#changelist table thead th {
+    background: var(--yoga-light) !important;
+    font-weight: 600 !important;
+    padding: 12px !important;
+}
+
+#changelist table tbody td {
+    padding: 10px 12px !important;
+}
+
+#changelist table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.05) !important;
+}
+
+/* ===== ПАГИНАЦИЯ ===== */
+.paginator {
+    background: var(--yoga-light) !important;
+    padding: 15px !important;
+    border-radius: 8px !important;
+    margin-top: 20px !important;
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 768px) {
+    #header {
+        height: auto !important;
+        padding: 15px !important;
+    }
+    
+    #content {
+        padding: 15px !important;
+    }
+}
+
+/* ===== ИКОНКИ ДЛЯ ССЫЛОК ===== */
+.addlink:before {
+    content: "+ " !important;
+    font-weight: bold !important;
+}
+
+.changelink:before {
+    content: "✏️ " !important;
+}
+
+.deletelink:before {
+    content: "🗑️ " !important;
+}
+
+.viewlink:before {
+    content: "👁️ " !important;
+}

@@ -1,0 +1,94 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+
+{% block title %}Главная - YogaFlow Studio{% endblock %}
+
+{% block content %}
+<!-- Герой-секция -->
+<section class="hero-section py-5 mb-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px;">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">Добро пожаловать в YogaFlow Studio</h1>
+        <p class="lead mb-4">Сервис для записи на занятия йогой и фитнесом</p>
+        <div class="d-flex justify-content-center gap-3">
+            {% if user.is_authenticated %}
+                <a href="/admin/" class="btn btn-light btn-lg">
+                    <i class="fas fa-tachometer-alt me-2"></i>Панель управления
+                </a>
+            {% else %}
+                <a href="/admin/login/" class="btn btn-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Войти в систему
+                </a>
+                <a href="/admin/" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-lock me-2"></i>Админ-панель
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Особенности -->
+<section class="features py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Почему выбирают нас</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3" style="font-size: 3rem; color: #667eea;">
+                            <i class="fas fa-spa"></i>
+                        </div>
+                        <h4 class="card-title">Занятия йогой</h4>
+                        <p class="card-text">Для всех уровней подготовки: от начинающих до продвинутых</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3" style="font-size: 3rem; color: #764ba2;">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h4 class="card-title">Онлайн запись</h4>
+                        <p class="card-text">Бронируйте занятия 24/7 с любого устройства</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3" style="font-size: 3rem; color: #3498db;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4 class="card-title">Профессиональные инструкторы</h4>
+                        <p class="card-text">Сертифицированные тренеры с индивидуальным подходом</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Расписание занятий -->
+<section class="schedule py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Ближайшие занятия</h2>
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-body">
+                        <p class="text-center text-muted">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Функционал расписания будет доступен после настройки приложения
+                        </p>
+                        <div class="text-center mt-3">
+                            <a href="/admin/classes/yogaclass/" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Добавить занятия
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

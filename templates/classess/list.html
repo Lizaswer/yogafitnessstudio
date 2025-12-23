@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+
+{% block title %}Занятия - YogaFlow Studio{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Расписание занятий</h1>
+    
+    <!-- Быстрые фильтры -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="btn-group" role="group">
+                <a href="?date={{ today|date:'Y-m-d' }}" 
+                   class="btn btn-outline-primary {% if request.GET.date == today|date:'Y-m-d' %}active{% endif %}">
+                    Сегодня
+                </a>
+                <a href="?date={{ tomorrow|date:'Y-m-d' }}" 
+                   class="btn btn-outline-primary {% if request.GET.date == tomorrow|date:'Y-m-d' %}active{% endif %}">
+                    Завтра
+                </a>
+                <a href="?date={{ weekend|date:'Y-m-d' }}" 
+                   class="btn btn-outline-primary {% if request.GET.date == weekend|date:'Y-m-d' %}active{% endif %}">
+                    Выходные
+                </a>
+                <a href="?" class="btn btn-outline-secondary">
+                    Все дни
+                </a>
+            </div>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'classes:schedule' %}" class="btn btn-primary">
+                <i class="fas fa-calendar-alt me-2"></i> Календарь
+            </a>
+        </div>
+    </div>
+    
+    <!-- Форма фильтров -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" id="filter-form" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Тип занятия</label>
+                    <select name="type" class="form-select filter-select">
+                        <option value="">Все типы</option>
+                        {% for class_type in class_types %}
+                        <option value="{{ class_type.id }}" 
+                                {% if request.GET.type == class_type.id|stringformat:"s" %}selected{% endif %}>
+                            {{ class_type.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label">Уровень</label>
+                    <select name="level" class="form-select filter-select">
+                        <option value="">Все уровни</option>
+                        <option value="beginner" {% if request.GET.level == 'beginner' %}selected{% endif %}>
+                            Начинающий
+                        </option>
+                        <option value="intermediate" {% if request.GET.level == 'intermediate' %}selected{% endif %}>
+                            Средний
+                        </option>
+                        <option value="advanced" {% if request.GET.level == 'advanced' %}selected{% endif %}>
+                            Продвинутый
+                        </option>
+                        <option value="all" {% if request.GET.level == 'all' %}selected{% endif %}>
+                            Все уровни
+                        </option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">Студия</label>
+                    <select name="studio" class="form-select filter-select">
+                        <option value="">Все студии</option>
+                        {% for studio in studios %}
+                        <option value="{{ studio.id }}" 
+                                {% if request.GET.studio == studio.id|stringformat:"s" %}selected{% endif %}>
+                            {{ studio.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label">Дата</label>
+                    <input type="date" name="date" class="form-control" 
+                           value="{{ request.GET.date }}">
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label">Сортировка</label>
+                    <select name="sort" class="form-select filter-select">
+                        <option value="start_time" {% if request.GET.sort == 'start_time' %}selected{% endif %}>
+                            По дате
+                        </option>
+                        <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>
+                            По цене
+                        </option>
+                        <option value="popular" {% if request.GET.sort == 'popular' %}selected{% endif %}>
+                            По популярности
+                        </option>
+                    </select>
+                </div>
+                
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-filter me-1"></i> Применить фильтры
+                    </button>
+                    <a href="?" class="btn btn-outline-secondary">
+                        Сбросить фильтры
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Список занятий -->
+    {% if classes %}
+        <div class="row">
+            {% for class in classes %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="class-card h-100">
+                    <div class="class-image" 
+                         style="background: linear-gradient(45deg, {{ class.class_type.color }}, #ffffff);">
+                        <div class="class-type">
+                            {{ class.class_type.name }}
+                        </div>
+                        <div class="class-level">
+                            <span class="badge bg-light text-dark">
+                                {{ class.class_type.get_level_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="class-info">
+                        <h5 class="class-title">{{ class.class_type.name }}</h5>
+                        
+                        <div class="class-meta">
+                            <div>
+                                <i class="fas fa-clock text-muted me-1"></i>
+                                {{ class.start_time|date:"H:i" }} - {{ class.end_time|date:"H:i" }}
+                            </div>
+                            <div>
+                                <i class="fas fa-calendar text-muted me-1"></i>
+                                {{ class.start_time|date:"d.m.Y" }}
+                            </div>
+                        </div>
+                        
+                        <div class="class-instructor mb-2">
+                            <i class="fas fa-user text-muted me-1"></i>
+                            {{ class.instructor.get_full_name }}
+                        </div>
+                        
+                        <div class="class-location mb-3">
+                            <i class="fas fa-map-marker-alt text-muted me-1"></i>
+                            {{ class.studio.name }}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="class-price">
+                                    {% if class.is_free %}
+                                        Бесплатно
+                                    {% else %}
+                                        {{ class.price }} ₽
+                                    {% endif %}
+                                </span>
+                                <small class="text-muted d-block">
+                                    {% if class.available_spots > 5 %}
+                                        <i class="fas fa-check-circle text-success me-1"></i>
+                                        {{ class.available_spots }} мест
+                                    {% elif class.available_spots > 0 %}
+                                        <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                                        {{ class.available_spots }} мест осталось
+                                    {% else %}
+                                        <i class="fas fa-times-circle text-danger me-1"></i>
+                                        Мест нет
+                                    {% endif %}
+                                </small>
+                            </div>
+                            
+                            <div>
+                                {% if class.is_past %}
+                                    <span class="badge bg-secondary">Прошедшее</span>
+                                {% elif class.status == 'cancelled' %}
+                                    <span class="badge bg-danger">Отменено</span>
+                                {% elif class.available_spots > 0 %}
+                                    {% if user.is_authenticated %}
+                                        <a href="{% url 'bookings:book' class.id %}" 
+                                           class="btn btn-sm btn-primary">
+                                            Записаться
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'users:login' %}?next={% url 'bookings:book' class.id %}" 
+                                           class="btn btn-sm btn-primary">
+                                            Записаться
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#waitingModal{{ class.id }}">
+                                        Лист ожидания
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Модальное окно листа ожидания -->
+                {% if not class.is_past and class.available_spots == 0 %}
+                <div class="modal fade" id="waitingModal{{ class.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Лист ожидания</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>К сожалению, на это занятие нет свободных мест.</p>
+                                <p>Вы можете добавить себя в лист ожидания. Мы уведомим вас, 
+                                   если появится свободное место.</p>
+                                
+                                {% if user.is_authenticated %}
+                                <form method="post" action="{% url 'bookings:book' class.id %}">
+                                    {% csrf_token %}
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="notifyEmail{{ class.id }}" name="notify_email" checked>
+                                        <label class="form-check-label" for="notifyEmail{{ class.id }}">
+                                            Уведомить по email о свободном месте
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="notifySMS{{ class.id }}" name="notify_sms">
+                                        <label class="form-check-label" for="notifySMS{{ class.id }}">
+                                            Уведомить по SMS
+                                        </label>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        Добавить в лист ожидания
+                                    </button>
+                                </form>
+                                {% else %}
+                                <div class="alert alert-info">
+                                    <p>Для добавления в лист ожидания необходимо 
+                                       <a href="{% url 'users:login' %}?next={% url 'classes:detail' class.id %}">
+                                           войти в систему
+                                       </a>
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Пагинация -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-chevron-left"></i> Назад
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            Вперед <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h3>Занятия не найдены</h3>
+            <p class="text-muted mb-4">
+                Попробуйте изменить параметры фильтрации или выберите другую дату.
+            </p>
+            <a href="?" class="btn btn-primary">
+                <i class="fas fa-redo me-2"></i> Сбросить фильтры
+            </a>
+        </div>
+    {% endif %}
+    
+    <!-- Статистика -->
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-3"></i>
+                    <h4>Групповые занятия</h4>
+                    <p class="text-muted">
+                        Занятия в группах до 20 человек под руководством опытных инструкторов
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-heart fa-2x text-danger mb-3"></i>
+                    <h4>Для всех уровней</h4>
+                    <p class="text-muted">
+                        Занятия для начинающих, продолжающих и продвинутых практиков
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-map-marker-alt fa-2x text-success mb-3"></i>
+                    <h4>3 студии в городе</h4>
+                    <p class="text-muted">
+                        Удобное расположение в разных районах города с современным оборудованием
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Популярные направления -->
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Популярные направления</h2>
+        
+        <div class="row">
+            <div class="col-md-3 col-6 mb-4">
+                <div class="text-center">
+                    <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px;">
+                        <i class="fas fa-spa fa-2x text-white"></i>
+                    </div>
+                    <h5>Хатха йога</h5>
+                    <p class="text-muted small">Классическая йога для начинающих</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6 mb-4">
+                <div class="text-center">
+                    <div class="rounded-circle bg-success d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px;">
+                        <i class="fas fa-fire fa-2x text-white"></i>
+                    </div>
+                    <h5>Виньяса флоу</h5>
+                    <p class="text-muted small">Динамическая практика для продвинутых</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6 mb-4">
+                <div class="text-center">
+                    <div class="rounded-circle bg-warning d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px;">
+                        <i class="fas fa-dumbbell fa-2x text-white"></i>
+                    </div>
+                    <h5>Йогалатес</h5>
+                    <p class="text-muted small">Синтез йоги и пилатеса</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6 mb-4">
+                <div class="text-center">
+                    <div class="rounded-circle bg-info d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px;">
+                        <i class="fas fa-brain fa-2x text-white"></i>
+                    </div>
+                    <h5>Йога нидра</h5>
+                    <p class="text-muted small">Медитация и глубокое расслабление</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Установка сегодняшней даты в фильтр даты по умолчанию
+    const dateInput = document.querySelector('input[name="date"]');
+    if (dateInput && !dateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+    }
+    
+    // Обработка клика по кнопке "Записаться"
+    document.querySelectorAll('.btn-primary[href*="book"]').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            if (!this.classList.contains('disabled')) {
+                const classId = this.href.split('/').filter(part => part).pop();
+                if (classId && !isNaN(classId)) {
+                    // Можно добавить предварительную проверку
+                    console.log(`Запись на занятие ${classId}`);
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
